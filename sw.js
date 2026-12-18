@@ -1,6 +1,6 @@
 // Keeps the game playable offline. Pages load from the network when online,
 // so updates arrive straight away; the saved copy is used when there is no signal.
-const CACHE = 'solitaire-v1';
+const CACHE = 'solitaire-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
