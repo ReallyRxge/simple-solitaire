@@ -1,6 +1,6 @@
 // Keeps the game playable offline. Pages load from the network when online,
 // so updates arrive straight away; the saved copy is used when there is no signal.
-const CACHE = 'solitaire-v2';
+const CACHE = 'solitaire-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -15,8 +15,10 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  // Our own files always check with GitHub first (no stale browser copy); fonts may use the normal cache.
+  const own = new URL(e.request.url).origin === location.origin;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, own ? { cache: 'no-cache' } : {})
       .then(res => {
         if (res.ok || res.type === 'opaque') {
           const copy = res.clone();
