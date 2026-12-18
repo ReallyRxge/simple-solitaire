@@ -23,8 +23,11 @@
 :root.lt .bar{background:color-mix(in srgb,var(--felt) 45%,white)}
 :root.four{--c2:#1d6be0;--c3:#108a4e}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;touch-action:manipulation;overscroll-behavior:none}
-body{background:radial-gradient(ellipse 130% 80% at 50% -10%,var(--felt2),var(--felt) 60%,var(--felt3)) fixed,var(--felt);color:var(--ink);font:16px/1.4 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html{margin:0;height:100%;min-height:calc(100% + env(safe-area-inset-top));background:var(--felt);touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100%;min-height:100dvh;touch-action:manipulation;overscroll-behavior:none}
+/* table colour painted on a fixed layer that reaches behind the status bar and home bar (iPhone ignores fixed backgrounds) */
+body::before{content:"";position:fixed;left:0;right:0;top:calc(-1*env(safe-area-inset-top) - 60px);bottom:calc(-1*env(safe-area-inset-bottom) - 60px);z-index:-1;pointer-events:none;background:radial-gradient(ellipse 130% 80% at 50% 0%,var(--felt2),var(--felt) 60%,var(--felt3))}
+body{color:var(--ink);font:16px/1.4 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 header{display:flex;align-items:center;gap:10px;max-width:924px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 12px max(10px,env(safe-area-inset-left))}
 h1{font-size:clamp(24px,4vw,32px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:0 auto 0 2px}
 .pill{font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;background:var(--soft);border-radius:99px;padding:7px 12px;white-space:nowrap}
@@ -123,7 +126,7 @@ button:disabled{opacity:.35;cursor:default;background:none!important}
     <div class="seg"><button id="kl" aria-pressed="true">Left side</button><button id="kr" aria-pressed="false">Right side</button></div>
     <h3>Cards drawn from the deck</h3>
     <div class="seg"><button id="d1" aria-pressed="true">Draw 1</button><button id="d3" aria-pressed="false">Draw 3</button></div>
-    <p class="help">Version 3. Tap a card to send it where it fits, or drag it. Tap the deck to draw. On a keyboard: D draws, Z undoes, H shows a hint, N starts a new game.</p>
+    <p class="help">Version 4. Tap a card to send it where it fits, or drag it. Tap the deck to draw. On a keyboard: D draws, Z undoes, H shows a hint, N starts a new game.</p>
   </div>
 </div>
 <div id="ov" class="scrim" hidden><div class="box" id="ovb" role="dialog" aria-modal="true"></div></div>
