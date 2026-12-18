@@ -40,7 +40,7 @@ h1{font-size:clamp(24px,4vw,32px);font-weight:800;letter-spacing:-.03em;line-hei
 .slot{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.1);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line);display:grid;place-items:center;color:var(--line)}
 .slot svg{width:42%;height:42%;opacity:.22;color:var(--ink)}
 .slot.st0{cursor:pointer}
-.card{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.1);transition:transform .24s cubic-bezier(.2,.8,.25,1);touch-action:none;cursor:pointer;
+.card{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.1);transition:transform var(--mv,.4s) cubic-bezier(.25,.8,.3,1);touch-action:none;cursor:pointer;
   background:radial-gradient(circle,rgba(255,255,255,.2) 0 1px,transparent 1.6px) 50% 50%/calc(var(--cw)*.13) calc(var(--cw)*.13),linear-gradient(155deg,color-mix(in oklab,var(--back),white 16%),color-mix(in oklab,var(--back),black 20%));
   box-shadow:inset 0 0 0 calc(var(--cw)*.05) #fff,0 1px 2px rgba(0,0,0,.25),0 2px 8px rgba(0,0,0,.12)}
 .card::after{content:"";position:absolute;left:50%;top:50%;width:38%;aspect-ratio:1;translate:-50% -50%;rotate:45deg;border-radius:22%;border:calc(var(--cw)*.03) solid rgba(255,255,255,.55);background:color-mix(in oklab,var(--back),black 10%)}
@@ -94,7 +94,7 @@ button:disabled{opacity:.35;cursor:default;background:none!important}
 .seg button{color:#17181d;border-radius:11px;font-size:15px}
 .seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .help{font-size:14px;color:#5e6068;margin:18px 0 0}
-@media(prefers-reduced-motion:reduce){.card{transition:none}}
+.card.fly .f{box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.14)}
 </style>
 </head>
 <body>
@@ -129,13 +129,15 @@ button:disabled{opacity:.35;cursor:default;background:none!important}
     <div class="seg s3"><button id="z0">Standard</button><button id="z1">Large</button><button id="z2">Extra large</button></div>
     <h3>Table position</h3>
     <div class="seg"><button id="pt">Top</button><button id="pb">Lower, easier to reach</button></div>
+    <h3>Card movement</h3>
+    <div class="seg s3"><button id="m0">Slide</button><button id="m1">Slow slide</button><button id="m2">Instant</button></div>
     <h3>Suit colours</h3>
     <div class="seg"><button id="two" aria-pressed="true">Two colours</button><button id="fourb" aria-pressed="false">Four colours</button></div>
     <h3>Tapping a king sends it first to the empty column on the</h3>
     <div class="seg"><button id="kl" aria-pressed="true">Left side</button><button id="kr" aria-pressed="false">Right side</button></div>
     <h3>Cards drawn from the deck</h3>
     <div class="seg"><button id="d1" aria-pressed="true">Draw 1</button><button id="d3" aria-pressed="false">Draw 3</button></div>
-    <p class="help">Version 1.5. Tap a card to send it where it fits, or drag it. Tap the deck to draw. On a keyboard: D draws, Z undoes, H shows a hint, N starts a new game.</p>
+    <p class="help">Version 1.6. Tap a card to send it where it fits, or drag it. Tap the deck to draw. On a keyboard: D draws, Z undoes, H shows a hint, N starts a new game.</p>
   </div>
 </div>
 <div id="ov" class="scrim" hidden><div class="box" id="ovb" role="dialog" aria-modal="true"></div></div>
@@ -165,6 +167,7 @@ function applyLook(){
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',look.t);
   root.classList.toggle('four',!!look.four);
   root.classList.toggle('sz1',look.sz===1);root.classList.toggle('sz2',look.sz===2);
+  root.style.setProperty('--mv',MOVE[look.mv|0]+'ms');[0,1,2].forEach(n=>$('m'+n).setAttribute('aria-pressed',(look.mv|0)===n));
   [0,1,2].forEach(n=>$('z'+n).setAttribute('aria-pressed',(look.sz|0)===n));
   $('pt').setAttribute('aria-pressed',look.pos!=='b');$('pb').setAttribute('aria-pressed',look.pos==='b');
   if(G)relayout();root.classList.toggle('lt',light);
@@ -189,6 +192,7 @@ function sync(id,list,key,cid){
   if(document.activeElement!==$(cid)&&own)$(cid).value=own;
 }
 build('tsw',TABLES,'t','tcol');build('bsw',BACKS,'b','bcol');
+[0,1,2].forEach(n=>$('m'+n).onclick=()=>{look.mv=n;applyLook()});
 [0,1,2].forEach(n=>$('z'+n).onclick=()=>{look.sz=n;applyLook()});
 $('pt').onclick=()=>{look.pos='t';applyLook()};$('pb').onclick=()=>{look.pos='b';applyLook()};
 $('kl').onclick=()=>{look.k='l';applyLook()};$('kr').onclick=()=>{look.k='r';applyLook()};
@@ -220,6 +224,7 @@ const snap=()=>JSON.parse(JSON.stringify(G));
 const save=()=>ls.set('sol.game',{G,H:H.slice(-80)});
 const X=i=>L.x0+i*(L.cw+L.g);
 
+const MOVE=[400,650,0];
 const SIZES=[{gap:.013,r:1.4,up:.3,upT:.36,min:.2,fan:.36},{gap:.008,r:1.5,up:.36,upT:.4,min:.28,fan:.46},{gap:.005,r:1.6,up:.4,upT:.44,min:.32,fan:.5}];
 function layout(){
   const Z=SIZES[look.sz|0]||SIZES[0];L.Z=Z;
@@ -256,8 +261,16 @@ function render(){
     maxY=Math.max(maxY,L.tb[i]+ch);
   });
   board.style.height=maxY+6+'px';
+  const old=L.P,ms=MOVE[look.mv|0],still=board.classList.contains('nt')||!ms,force=L.force||new Set();L.force=null;
+  for(let c=0;c<52;c++){
+    const[x,y,z,u]=P[c],e=els[c],o=old[c];
+    e.style.transform=`translate(${x}px,${y}px)`;e.classList.toggle('up',!!u);
+    if(!still&&(force.has(c)||(o&&(o[0]!==x||o[1]!==y)))){
+      e.style.zIndex=2000+z;e.classList.add('fly');clearTimeout(e._t);
+      e._t=setTimeout(()=>{e.style.zIndex=z;e.classList.remove('fly')},ms+40);
+    }else if(!e.classList.contains('fly'))e.style.zIndex=z;
+  }
   L.P=P;
-  for(let c=0;c<52;c++){const[x,y,z,u]=P[c],e=els[c];e.style.transform=`translate(${x}px,${y}px)`;e.style.zIndex=z;e.classList.toggle('up',!!u)}
   const pos=(e,x,y)=>e.style.transform=`translate(${x}px,${y}px)`;
   pos(slots.stock,X(0),0);slots.found.forEach((e,i)=>pos(e,X(3+i),0));slots.tab.forEach((e,i)=>pos(e,X(i),y0));
   slots.stock.innerHTML=G.waste.length&&!G.stock.length?REDO:'';
@@ -456,6 +469,7 @@ board.addEventListener('pointerup',e=>{
   const test=(t,rx,ry,rh)=>{if(!ok(d.cards,t))return;const ox=Math.min(ax+L.cw,rx+L.cw)-Math.max(ax,rx),oy=Math.min(ay+L.ch,ry+rh)-Math.max(ay,ry);if(ox>0&&oy>0&&ox*oy>ba){ba=ox*oy;best=t}};
   for(let i=0;i<4;i++)test({p:'found',i},X(3+i),0,L.ch);
   for(let i=0;i<7;i++)test({p:'tab',i},X(i),L.y0,L.tb[i]-L.y0+L.ch);
+  L.force=new Set(d.cards);
   best?doMove(d.l,d.cards,best):render();
 });
 board.addEventListener('pointercancel',()=>{if(!drag)return;drag.cards?.forEach(k=>els[k].classList.remove('lift'));drag=null;render()});
@@ -475,7 +489,8 @@ addEventListener('keydown',e=>{
 
 setInterval(()=>{if(G&&G.moves&&!G.won&&!document.hidden&&$('ov').hidden){G.t++;$('tm').textContent=fmt(G.t);if(G.t%5===0)save()}},1000);
 const relayout=()=>{if(!G||drag)return;layout();board.classList.add('nt');render();requestAnimationFrame(()=>board.classList.remove('nt'))};
-const ro=new ResizeObserver(relayout);ro.observe(board);
+/* only a change of width needs a new layout; the board's own height changes with every move and must not cancel card slides */
+let lastW=0;const ro=new ResizeObserver(()=>{const w=board.clientWidth;if(w!==lastW){lastW=w;relayout()}});ro.observe(board);
 addEventListener('resize',relayout);
 
 function start(d){
