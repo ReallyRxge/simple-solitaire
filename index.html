@@ -21,6 +21,9 @@
   --line:color-mix(in srgb,var(--ink) 18%,transparent);--soft:color-mix(in srgb,var(--ink) 9%,transparent)}
 :root.lt{--felt3:color-mix(in oklab,var(--felt),black 7%)}
 :root.lt .bar{background:color-mix(in srgb,var(--felt) 45%,white)}
+:root{--gut:10px;--ixf:.36;--csf:.25;--csr:8%;--bigf:.56;--acef:.7;--fcf:.4;--fct:38%;--lbl:12px;--ico:22px}
+:root.sz1{--gut:6px;--ixf:.46;--csf:.26;--csr:6%;--bigf:.5;--acef:.62;--fcf:.42;--fct:44%;--lbl:13px;--ico:24px}
+:root.sz2{--gut:4px;--ixf:.54;--csf:.27;--csr:5%;--bigf:.48;--acef:.58;--fcf:.42;--fct:48%;--lbl:14px;--ico:26px}
 :root.four{--c2:#1d6be0;--c3:#108a4e}
 *{box-sizing:border-box;min-width:0}
 html{margin:0;height:100%;min-height:calc(100% + env(safe-area-inset-top));background:var(--felt);touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}
@@ -32,7 +35,7 @@ header{display:flex;align-items:center;gap:10px;max-width:924px;margin:0 auto;pa
 h1{font-size:clamp(24px,4vw,32px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:0 auto 0 2px}
 .pill{font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;background:var(--soft);border-radius:99px;padding:7px 12px;white-space:nowrap}
 .pill span{opacity:.65;font-weight:600}
-#board{position:relative;width:calc(100% - 2*max(10px,env(safe-area-inset-left)));max-width:900px;margin:0 auto;touch-action:manipulation}
+#board{position:relative;width:calc(100% - 2*max(var(--gut),env(safe-area-inset-left)));max-width:900px;margin:0 auto;touch-action:manipulation}
 #board.nt .card{transition:none}
 .slot{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.1);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line);display:grid;place-items:center;color:var(--line)}
 .slot svg{width:42%;height:42%;opacity:.22;color:var(--ink)}
@@ -45,11 +48,12 @@ h1{font-size:clamp(24px,4vw,32px);font-weight:800;letter-spacing:-.03em;line-hei
 .card .f{position:absolute;inset:0;border-radius:inherit;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.14);display:none;color:var(--sc);overflow:hidden}
 .card.up .f{display:block}
 .s0{--sc:var(--c0)}.s1{--sc:var(--c1)}.s2{--sc:var(--c2)}.s3{--sc:var(--c3)}
-.ix{position:absolute;left:8%;top:5%;font-size:calc(var(--cw)*.36);font-weight:800;line-height:1;letter-spacing:-.06em}
-.cs{position:absolute;right:8%;top:7%;width:calc(var(--cw)*.25);height:calc(var(--cw)*.25)}
-.big{position:absolute;left:50%;top:63%;width:calc(var(--cw)*.56);height:calc(var(--cw)*.56);translate:-50% -50%}
-.ace .big{width:calc(var(--cw)*.7);height:calc(var(--cw)*.7)}
-.fc{position:absolute;left:11%;right:11%;top:38%;bottom:7%;border-radius:calc(var(--cw)*.08);background:color-mix(in srgb,var(--sc) 11%,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;font-size:calc(var(--cw)*.4);font-weight:800;line-height:.9}
+.ix{position:absolute;left:7%;top:4%;font-size:calc(var(--cw)*var(--ixf));font-weight:800;line-height:1;letter-spacing:-.06em}
+.ix.t{letter-spacing:-.11em}
+.cs{position:absolute;right:var(--csr);top:6%;width:calc(var(--cw)*var(--csf));height:calc(var(--cw)*var(--csf))}
+.big{position:absolute;left:50%;top:63%;width:calc(var(--cw)*var(--bigf));height:calc(var(--cw)*var(--bigf));translate:-50% -50%}
+.ace .big{width:calc(var(--cw)*var(--acef));height:calc(var(--cw)*var(--acef))}
+.fc{position:absolute;left:11%;right:11%;top:var(--fct);bottom:7%;border-radius:calc(var(--cw)*.08);background:color-mix(in srgb,var(--sc) 11%,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;font-size:calc(var(--cw)*var(--fcf));font-weight:800;line-height:.9}
 .fc svg{width:calc(var(--cw)*.2);height:calc(var(--cw)*.2)}
 svg.u{fill:currentColor;display:block}
 .lift{transition:none!important;cursor:grabbing}
@@ -58,9 +62,9 @@ svg.u{fill:currentColor;display:block}
 .bar{position:fixed;left:50%;translate:-50% 0;bottom:max(12px,env(safe-area-inset-bottom));width:min(calc(100% - 24px),460px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px;border-radius:24px;background:color-mix(in srgb,var(--felt3) 88%,black);box-shadow:0 10px 30px rgba(0,0,0,.3),inset 0 0 0 1px var(--soft);z-index:1500}
 button{font:700 14px Manrope,system-ui,sans-serif;color:var(--ink);background:none;border:0;border-radius:16px;min-height:44px;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.bar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 4px;font-size:12px}
+.bar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 4px;font-size:var(--lbl)}
 .bar button:hover{background:var(--soft)}
-.bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar svg{width:var(--ico);height:var(--ico);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 button:disabled{opacity:.35;cursor:default;background:none!important}
 #fin{position:fixed;left:50%;translate:-50% 0;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 80px);z-index:1500;background:var(--gold);color:#2e2200;padding:0 26px;min-height:48px;border-radius:99px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 #fin[hidden]{display:none}
@@ -86,6 +90,7 @@ button:disabled{opacity:.35;cursor:default;background:none!important}
 .sw label{background:conic-gradient(#f43,#fc3,#3c6,#3cf,#63f,#f3c,#f43);display:block}
 .sw label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#eeeef0;border-radius:14px;padding:4px;gap:4px}
+.seg.s3{grid-template-columns:1fr 1fr 1fr}
 .seg button{color:#17181d;border-radius:11px;font-size:15px}
 .seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .help{font-size:14px;color:#5e6068;margin:18px 0 0}
@@ -120,13 +125,17 @@ button:disabled{opacity:.35;cursor:default;background:none!important}
     <div class="sw" id="tsw"></div>
     <h3>Card back</h3>
     <div class="sw" id="bsw"></div>
+    <h3>Card size</h3>
+    <div class="seg s3"><button id="z0">Standard</button><button id="z1">Large</button><button id="z2">Extra large</button></div>
+    <h3>Table position</h3>
+    <div class="seg"><button id="pt">Top</button><button id="pb">Lower, easier to reach</button></div>
     <h3>Suit colours</h3>
     <div class="seg"><button id="two" aria-pressed="true">Two colours</button><button id="fourb" aria-pressed="false">Four colours</button></div>
     <h3>Tapping a king sends it first to the empty column on the</h3>
     <div class="seg"><button id="kl" aria-pressed="true">Left side</button><button id="kr" aria-pressed="false">Right side</button></div>
     <h3>Cards drawn from the deck</h3>
     <div class="seg"><button id="d1" aria-pressed="true">Draw 1</button><button id="d3" aria-pressed="false">Draw 3</button></div>
-    <p class="help">Version 1.4. Tap a card to send it where it fits, or drag it. Tap the deck to draw. On a keyboard: D draws, Z undoes, H shows a hint, N starts a new game.</p>
+    <p class="help">Version 1.5. Tap a card to send it where it fits, or drag it. Tap the deck to draw. On a keyboard: D draws, Z undoes, H shows a hint, N starts a new game.</p>
   </div>
 </div>
 <div id="ov" class="scrim" hidden><div class="box" id="ovb" role="dialog" aria-modal="true"></div></div>
@@ -154,7 +163,11 @@ function applyLook(){
   root.style.setProperty('--felt',look.t);root.style.setProperty('--back',look.b);
   const light=lum(look.t)>.4;root.style.setProperty('--ink',light?'#1b1d24':'#f5f3ee');root.style.colorScheme=light?'light':'dark';
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',look.t);
-  root.classList.toggle('four',!!look.four);root.classList.toggle('lt',light);
+  root.classList.toggle('four',!!look.four);
+  root.classList.toggle('sz1',look.sz===1);root.classList.toggle('sz2',look.sz===2);
+  [0,1,2].forEach(n=>$('z'+n).setAttribute('aria-pressed',(look.sz|0)===n));
+  $('pt').setAttribute('aria-pressed',look.pos!=='b');$('pb').setAttribute('aria-pressed',look.pos==='b');
+  if(G)relayout();root.classList.toggle('lt',light);
   ls.set('sol.look',look);
   sync('tsw',TABLES,'t','tcol');sync('bsw',BACKS,'b','bcol');
   $('two').setAttribute('aria-pressed',!look.four);$('fourb').setAttribute('aria-pressed',!!look.four);
@@ -176,6 +189,8 @@ function sync(id,list,key,cid){
   if(document.activeElement!==$(cid)&&own)$(cid).value=own;
 }
 build('tsw',TABLES,'t','tcol');build('bsw',BACKS,'b','bcol');
+[0,1,2].forEach(n=>$('z'+n).onclick=()=>{look.sz=n;applyLook()});
+$('pt').onclick=()=>{look.pos='t';applyLook()};$('pb').onclick=()=>{look.pos='b';applyLook()};
 $('kl').onclick=()=>{look.k='l';applyLook()};$('kr').onclick=()=>{look.k='r';applyLook()};
 $('two').onclick=()=>{look.four=false;applyLook()};$('fourb').onclick=()=>{look.four=true;applyLook()};
 
@@ -189,7 +204,7 @@ for(let c=0;c<52;c++){
   const e=document.createElement('div'),r=R(c),s=S(c);
   e.className=`card s${s}${r===1?' ace':''}`;e.dataset.c=c;
   const mid=r>10?`<div class="fc">${RK[r]}${icon(s,'')}</div>`:icon(s,'big');
-  e.innerHTML=`<div class="f"><b class="ix">${RK[r]}</b>${icon(s,'cs')}${mid}</div>`;
+  e.innerHTML=`<div class="f"><b class="ix${r===10?' t':''}">${RK[r]}</b>${icon(s,'cs')}${mid}</div>`;
   board.appendChild(e);els[c]=e;
 }
 
@@ -205,28 +220,36 @@ const snap=()=>JSON.parse(JSON.stringify(G));
 const save=()=>ls.set('sol.game',{G,H:H.slice(-80)});
 const X=i=>L.x0+i*(L.cw+L.g);
 
+const SIZES=[{gap:.013,r:1.4,up:.3,upT:.36,min:.2,fan:.36},{gap:.008,r:1.5,up:.36,upT:.4,min:.28,fan:.46},{gap:.005,r:1.6,up:.4,upT:.44,min:.32,fan:.5}];
 function layout(){
+  const Z=SIZES[look.sz|0]||SIZES[0];L.Z=Z;
+  board.style.marginTop='0px';
   const W=board.clientWidth;
-  L.g=Math.max(4,Math.min(14,W*.013));
-  L.cw=Math.min(112,(W-6*L.g)/7);L.ch=L.cw*1.4;
-  L.x0=(W-7*L.cw-6*L.g)/2;L.y0=L.ch+L.g*3;
+  L.g=Math.max(3,Math.min(14,W*Z.gap));
+  L.cw=Math.min(112,(W-6*L.g)/7);L.ch=L.cw*Z.r;
+  L.x0=(W-7*L.cw-6*L.g)/2;L.y0=L.ch+L.g*3+4;
   board.style.setProperty('--cw',L.cw+'px');board.style.setProperty('--ch',L.ch+'px');
-  L.tall=innerHeight>L.ch*9;
+  L.tall=innerHeight>L.ch*8.5;
   const dock=innerHeight-document.querySelector('.bar').getBoundingClientRect().top;
-  L.avail=Math.max(L.y0+L.ch*3.5,innerHeight-(board.getBoundingClientRect().top+scrollY)-dock-10);
+  let avail=innerHeight-(board.getBoundingClientRect().top+scrollY)-dock-10;
+  /* lower table: move it down by the space a typical long column (6 hidden + 8 showing) would not need; longer columns squeeze */
+  L.off=0;
+  if(look.pos==='b'){const need=L.y0+L.ch+6*L.ch*.1+8*L.ch*(L.tall?Z.upT:Z.up);L.off=Math.max(0,Math.floor(avail-need));avail-=L.off}
+  board.style.marginTop=L.off+'px';
+  L.avail=Math.max(L.y0+L.ch*3.5,avail);
 }
 
 function render(){
   const P=[],{cw,ch,y0}=L;
   G.stock.forEach((c,k)=>P[c]=[X(0),0,1+k,0]);
   const wl=G.waste.length,show=Math.min(G.draw,wl);
-  G.waste.forEach((c,k)=>{const j=Math.max(0,k-(wl-show));P[c]=[X(1)+j*cw*.28,0,100+k,1]});
+  G.waste.forEach((c,k)=>{const j=Math.max(0,k-(wl-show));P[c]=[X(1)+j*cw*L.Z.fan,0,100+k,1]});
   G.found.forEach((f,i)=>f.forEach((c,k)=>P[c]=[X(3+i),0,200+k,1]));
   L.tb=[];let maxY=y0+ch;
   G.tab.forEach((col,i)=>{
-    const dn=col.filter(x=>!x.u).length,upn=col.length-dn,dO=ch*(L.tall?.14:.1);let uO=ch*(L.tall?.36:.3);
+    const dn=col.filter(x=>!x.u).length,upn=col.length-dn,dO=ch*(L.tall?.13:.1);let uO=ch*(L.tall?L.Z.upT:L.Z.up);
     const room=L.avail-y0-ch-dn*dO;
-    if(upn>1&&(upn-1)*uO>room)uO=Math.max(ch*.2,room/(upn-1));
+    if(upn>1&&(upn-1)*uO>room)uO=Math.max(ch*L.Z.min,room/(upn-1));
     if(dn*dO+(upn-1)*uO>L.avail-y0-ch&&dO>ch*.1){}
     let y=y0;L.tb[i]=y0;
     col.forEach((x,k)=>{P[x.c]=[X(i),y,300+k,x.u];L.tb[i]=y;y+=x.u?uO:dO});
