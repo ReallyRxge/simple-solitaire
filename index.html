@@ -137,7 +137,7 @@ button:disabled{opacity:.35;cursor:default;background:none!important}
     <div class="seg"><button id="kl" aria-pressed="true">Left side</button><button id="kr" aria-pressed="false">Right side</button></div>
     <h3>Cards drawn from the deck</h3>
     <div class="seg"><button id="d1" aria-pressed="true">Draw 1</button><button id="d3" aria-pressed="false">Draw 3</button></div>
-    <p class="help">Version 1.6. Tap a card to send it where it fits, or drag it. Tap the deck to draw. On a keyboard: D draws, Z undoes, H shows a hint, N starts a new game.</p>
+    <p class="help">Version 1.7. Tap a card to send it where it fits, or drag it. Tap the deck to draw. On a keyboard: D draws, Z undoes, H shows a hint, N starts a new game.</p>
   </div>
 </div>
 <div id="ov" class="scrim" hidden><div class="box" id="ovb" role="dialog" aria-modal="true"></div></div>
@@ -345,15 +345,65 @@ function tap(c,l){
   const t=target(l,cards);t?doMove(l,cards,t):shake(els[c]);
 }
 
-const canFin=()=>!G.won&&!finishing&&!G.stock.length&&!G.waste.length&&G.tab.some(c=>c.length)&&G.tab.every(c=>c.every(x=>x.u));
+/* ---------- finish ---------- */
+/* Once nothing on the table is face down, every card's place is known, so a short search can find a way
+   to win from here, using the deck as well. The Finish button shows only when one is found. */
+function solve(){
+  const R0={st:[...G.stock],w:[...G.waste],f:G.found.map(a=>[...a]),t:G.tab.map(c=>c.map(x=>x.c))},draw=G.draw,seen=new Set(),t0=performance.now();
+  let nodes=0;
+  const cl=s=>({st:[...s.st],w:[...s.w],f:s.f.map(a=>[...a]),t:s.t.map(a=>[...a])});
+  const key=s=>s.st.join()+'|'+s.w.join()+'|'+s.f.map(a=>a.length?S(a[0])+':'+a.length:'').sort().join()+'|'+s.t.map(a=>a.join()).sort().join('/');
+  const fslot=(s,c)=>{for(let i=0;i<4;i++){const a=s.f[i];if(a.length?S(a.at(-1))===S(c)&&R(a.at(-1))===R(c)-1:R(c)===1)return i}return -1};
+  const tfits=(s,c,j)=>{const top=s.t[j].at(-1);return top!==undefined?RED(top)!==RED(c)&&R(top)===R(c)+1:R(c)===13};
+  const dfs=(s,path)=>{
+    if(s.f.every(a=>a.length===13))return path;
+    if(++nodes>20000||performance.now()-t0>150)return null;
+    const k=key(s);if(seen.has(k))return null;seen.add(k);
+    const moves=[];
+    s.t.forEach((col,i)=>{if(col.length){const j=fslot(s,col.at(-1));if(j>=0)moves.push({from:{p:'tab',i,k:col.length-1},to:{p:'found',i:j},r:R(col.at(-1))})}});
+    if(s.w.length){const j=fslot(s,s.w.at(-1));if(j>=0)moves.push({from:{p:'waste',k:s.w.length-1},to:{p:'found',i:j},r:R(s.w.at(-1))})}
+    moves.sort((a,b)=>a.r-b.r);
+    /* moving part of a column only helps if the card it uncovers can go straight up */
+    s.t.forEach((col,i)=>{for(let k=1;k<col.length;k++){
+      if(fslot(s,col[k-1])<0)continue;
+      for(let j=0;j<7;j++)if(j!==i&&tfits(s,col[k],j)){moves.push({from:{p:'tab',i,k},to:{p:'tab',i:j}});break}
+    }});
+    if(s.w.length)for(let j=0;j<7;j++)if(tfits(s,s.w.at(-1),j))moves.push({from:{p:'waste',k:s.w.length-1},to:{p:'tab',i:j}});
+    if(s.st.length||s.w.length)moves.push({draw:1});
+    for(const m of moves){
+      const n=cl(s);
+      if(m.draw){if(n.st.length){for(let d=0;d<draw&&n.st.length;d++)n.w.push(n.st.pop())}else{n.st=n.w.reverse();n.w=[]}}
+      else{
+        const cards=m.from.p==='waste'?[n.w.pop()]:n.t[m.from.i].splice(m.from.k);
+        if(m.to.p==='found')n.f[m.to.i].push(cards[0]);else n.t[m.to.i].push(...cards);
+      }
+      const r=dfs(n,[...path,m]);if(r)return r;
+    }
+    return null;
+  };
+  return dfs(R0,[]);
+}
+let finKey='',finPlan=null;
+function canFin(){
+  if(G.won||finishing||G.tab.some(c=>c.some(x=>!x.u)))return false;
+  const k=JSON.stringify([G.stock,G.waste,G.found,G.tab]);
+  if(k!==finKey){finKey=k;finPlan=solve()}
+  return !!finPlan;
+}
 function finish(){
-  if(finishing||!canFin())return;finishing=true;$('fin').hidden=true;
+  if(finishing||!canFin())return;
+  const plan=finPlan;finishing=true;$('fin').hidden=true;
+  let i=0;
   const step=()=>{
-    let m=null;
-    G.tab.forEach((col,i)=>{if(!col.length)return;const c=col.at(-1).c;for(let f=0;f<4;f++)if(ok([c],{p:'found',i:f})&&(!m||R(c)<R(m.c)))m={c,i,f}});
-    if(!m){finishing=false;render();return}
-    doMove({p:'tab',i:m.i,k:G.tab[m.i].length-1},[m.c],{p:'found',i:m.f});
-    if(G.won)finishing=false;else setTimeout(step,75);
+    if(i>=plan.length||G.won){finishing=false;render();return}
+    const m=plan[i++];
+    if(m.draw){
+      H.push(snap());
+      if(G.stock.length){for(let n=0;n<G.draw&&G.stock.length;n++)G.waste.push(G.stock.pop())}else{G.stock=G.waste.reverse();G.waste=[]}
+      bump();
+    }else doMove(m.from,grab(m.from),m.to);
+    /* quick cadence: deck draws are brisk, card moves overlap their slides so a long finish stays short */
+    setTimeout(step,m.draw?30:Math.max(60,(MOVE[look.mv|0]||0)*.2));
   };
   step();
 }
